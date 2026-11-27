@@ -38,7 +38,9 @@ use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 
 use function ob_end_flush;
+use function ob_flush;
 use function ob_start;
+use function str_starts_with;
 use function trim;
 
 use const PHP_EOL;
@@ -78,7 +80,9 @@ final class ConsoleOutputInterceptor implements Listener{
 
         // Start flushing output buffer for avoid console messages delayed
         $this->taskHandler = $this->owningPlugin->getScheduler()->scheduleRepeatingTask(
-            new ClosureTask(ob_flush(...)),
+            new ClosureTask(static function() : void{
+                ob_flush();
+            }),
             1
         );
 
@@ -92,7 +96,7 @@ final class ConsoleOutputInterceptor implements Listener{
         }
 
         $command = trim($event->getCommand());
-        if($command[0] === "#"){ // If command starts with "#", Ignore command (comment line)
+        if(str_starts_with($command, "#")){ // If command starts with "#", Ignore command (comment line)
             $event->cancel();
         }else{ // Else, Apply italic effect to make a distinction from comments
             $this->writeBuffer(TextFormat::ITALIC);
@@ -110,7 +114,7 @@ final class ConsoleOutputInterceptor implements Listener{
         HandlerListManager::global()->unregisterAll($this);
 
         // Stop flushing output buffer
-        $this->taskHandler->cancel();
+        $this->taskHandler?->cancel();
         $this->taskHandler = null;
 
         $this->enabled = false;

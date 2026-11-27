@@ -87,13 +87,13 @@ final class ConsoleOutputExporter{
     private function convertHtmlEntities(string $str) : string{
         return strtr($str, [
             " " => "&nbsp;", // space
-            "\r" => "",      // carrge return
+            "\r" => "",      // carriage return
             "\n" => "<br/>", // line feed
-            "&" => "&amp",   // ampersand
-            "\"" => "&quot", // double quote
-            "'" => "&apos",  // single quote
-            "<" => "&lt",    // less than
-            ">" => "&gt"     // greater than
+            "&" => "&amp;",   // ampersand
+            "\"" => "&quot;", // double quote
+            "'" => "&apos;",  // single quote
+            "<" => "&lt;",    // less than
+            ">" => "&gt;"     // greater than
         ]);
     }
 
@@ -101,10 +101,10 @@ final class ConsoleOutputExporter{
      * Convert terminal codes to text format codes
      */
     private function convertTerminalCodes(string $str) : string{
-        return strtr($str, [
+        $map = [
             Terminal::$FORMAT_RESET => TextFormat::RESET,
             Terminal::$FORMAT_BOLD => TextFormat::BOLD,
-            Terminal::$FORMAT_OBFUSCATED ?: TextFormat::OBFUSCATED => TextFormat::OBFUSCATED,
+            Terminal::$FORMAT_OBFUSCATED => TextFormat::OBFUSCATED,
             Terminal::$FORMAT_ITALIC => TextFormat::ITALIC,
             Terminal::$FORMAT_UNDERLINE => TextFormat::UNDERLINE,
             Terminal::$FORMAT_STRIKETHROUGH => TextFormat::STRIKETHROUGH,
@@ -125,7 +125,11 @@ final class ConsoleOutputExporter{
             Terminal::$COLOR_YELLOW => TextFormat::YELLOW,
             Terminal::$COLOR_WHITE => TextFormat::WHITE,
             Terminal::$COLOR_MINECOIN_GOLD => TextFormat::MINECOIN_GOLD,
-        ]);
+        ];
+
+        // Terminal codes are empty strings when the terminal does not support formatting, strtr() rejects empty keys
+        unset($map[""]);
+        return strtr($str, $map);
     }
 
     private function wrapTag(string $tag, string $innerHTML, string $classList = "") : string{
