@@ -14,7 +14,7 @@
   <img src="https://raw.githubusercontent.com/presentkim-pm/ConsoleExporter/main/assets/icon.png" alt="Logo" width="80" height="80">
   <h3>ConsoleExporter</h3>
   <p align="center">
-    An plugin that recording console and exports to html!
+    A plugin that records the console and exports it to HTML!
 
 [Contact to me][author-discord] · [Report a bug][issues-url] · [Request a feature][issues-url]
 
@@ -24,13 +24,13 @@
 
 <!-- ABOUT THE PROJECT -->
 
-## About The Project
+### Overview
 
-![Project Preview][project-preview]
-
-This plugin is useful for creating test images of console-based plugins.
-It records the console and outputs it as an html file.  
-You can download it as a png through the controls button of the html file.
+- **What it does**
+  - Records everything printed to the server console and exports it as a standalone HTML file.
+  - The HTML file has a controls button to download the recording as a PNG.
+- **Why it exists**
+  - Useful for creating test images of console-based plugins.
 
 #### Commands and Permissions
 
@@ -39,77 +39,50 @@ You can download it as a png through the controls button of the html file.
 | Command    |    `consoleexport`    | -Start console recording <br/> -Export as html file | aliases: `ce`<br/>permission: `consoleexporter.cmd` |
 | Permission | `consoleexporter.cmd` | Allows use consoleexport command                    | default: `op`                                       |
 
-##
+![Project Preview][project-preview]
 
------
+---
 
-## How To Use:
+### Installation & Requirements
 
-1. Type `/consoleexporter`(or `/ce`) to start recoding.
+- **Server**
+  - [axolotl-pm/PocketMine-MP](https://github.com/axolotl-pm/PocketMine-MP) `5.51` or higher (`plugin.yml` `api: [5.51.0]`),
+    which uses BedrockProtocol 64 (Bedrock `1.26.60`).
+  - PHP `8.4` or higher.
+- **Installation**
+  - Download `ConsoleExporter.phar` from [GitHub Releases][releases-url] and place it into your server's `plugins` directory.
+  - Restart the server; the plugin will load automatically according to `plugin.yml`.
+- **Old versions**
+  - The version for the original [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) `5.x` (PHP 8.x) is kept on
+    the [`legacy/pmmp-5.44`](https://github.com/presentkim-pm/ConsoleExporter/tree/legacy/pmmp-5.44) branch.
+- **Development**
+  - `composer install` then `composer test` runs the PHPUnit tests.
+
+---
+
+### How To Use
+
+1. Type `/consoleexport` (or `/ce`) to start recording.
 2. Do anything you want to record.
-3. Retype `/consoleexporter`(or `/ce`) to stop recording.
+3. Retype `/consoleexport` (or `/ce`) to stop recording.
 4. The result is output as an HTML file.
 
-- It'll be export to `{plugin_data}/ConsoleExporter/console-exporter-{timestamp}.html`
+- It is exported to `{plugin_data}/ConsoleExporter/console-exporter-{timestamp}.html`
 
-### Advanced usage:
+#### Advanced usage
 
-- `annotation` : Type anything starts with `#`. It will be not executing as command.
-- `line-break` : If you type only `#`. It will be replace to empty line.
+- `annotation` : Type anything that starts with `#` into the console. It will not be executed as a command.
+- `line-break` : If you type only `#`, it will be replaced with an empty line.
 
-##
+---
 
------
+### License
 
-## Target software:
-
-This plugin officially only works with [`Pocketmine-MP`](https://github.com/pmmp/PocketMine-MP/).
-
-##
-
------
-
-## Downloads
-
-### Download from [Github Releases][releases-url]
-
-[![Github Downloads][release-badge]][releases-url]
-
-###
-
-### Download from [Poggit Releases][poggit-release-url]
-
-[![Poggit Downloads][poggit-downloads-badge]][poggit-release-url]
-
-##
-
------
-
-## Installation
-
-1) Download plugin `.phar` releases
-2) Move downloaded `.phar` file to server's **/plugins/** folder
-3) Restart the server
-
-##
-
------
-
-## License
-
-Distributed under the **LGPL 3.0**. See [LICENSE][license-url] for more information
-
-##
+Distributed under the **LGPL 3.0**. See [LICENSE][license-url] for more information.
 
 -----
 
 [author-discord]: https://discordapp.com/users/345772340279508993
-
-[poggit-ci-badge]: https://poggit.pmmp.io/ci.shield/presentkim-pm/ConsoleExporter/ConsoleExporter?style=for-the-badge
-
-[poggit-version-badge]: https://poggit.pmmp.io/shield.api/ConsoleExporter?style=for-the-badge
-
-[poggit-downloads-badge]: https://poggit.pmmp.io/shield.dl.total/ConsoleExporter?style=for-the-badge
 
 [version-badge]: https://img.shields.io/github/v/release/presentkim-pm/ConsoleExporter?display_name=tag&style=for-the-badge&label=VERSION
 
@@ -118,10 +91,6 @@ Distributed under the **LGPL 3.0**. See [LICENSE][license-url] for more informat
 [stars-badge]: https://img.shields.io/github/stars/presentkim-pm/ConsoleExporter.svg?style=for-the-badge
 
 [license-badge]: https://img.shields.io/github/license/presentkim-pm/ConsoleExporter.svg?style=for-the-badge
-
-[poggit-ci-url]: https://poggit.pmmp.io/ci/presentkim-pm/ConsoleExporter/ConsoleExporter
-
-[poggit-release-url]: https://poggit.pmmp.io/p/ConsoleExporter
 
 [stars-url]: https://github.com/presentkim-pm/ConsoleExporter/stargazers
 
