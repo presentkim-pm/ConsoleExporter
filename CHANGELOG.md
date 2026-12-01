@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### ✨ Features
+- Recordings are no longer kept in memory without a limit. When a recording reaches `max-recording-size`
+  (`config.yml`, in kilobytes, default `8192`, `0` disables it), it is stopped and exported automatically.
+
+### 🐛 Fixes
+- Fixed the "recoding" typo in the command messages.
+
 ## 2.0.0 (2026-11-27)
 
 The Poggit plugin version for the original [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) 5.x is kept on the
