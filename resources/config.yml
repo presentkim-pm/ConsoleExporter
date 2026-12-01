@@ -1,0 +1,5 @@
+# Maximum size of a recording kept in memory.
+# When a recording reaches this size, it is stopped and exported automatically.
+# Set to 0 to disable the limit.
+# [int: kilobytes]
+max-recording-size: 8192

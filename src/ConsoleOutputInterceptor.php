@@ -52,6 +52,30 @@ final class ConsoleOutputInterceptor implements Listener{
     private string $buffer = "";
     private ?TaskHandler $taskHandler = null;
 
+    /** Maximum buffer size in bytes, 0 means unlimited */
+    private int $maxBufferSize = 0;
+    private bool $limitReached = false;
+    /** @var (\Closure() : void)|null */
+    private ?\Closure $onLimitReached = null;
+
+    /**
+     * Sets the maximum buffer size in bytes, 0 means unlimited.
+     * When the buffer reaches it, recording stops collecting and $onLimitReached is called on the next tick.
+     *
+     * @phpstan-param (\Closure() : void)|null $onLimitReached
+     */
+    public function setBufferLimit(int $maxBufferSize, ?\Closure $onLimitReached = null) : void{
+        if($maxBufferSize < 0){
+            throw new \InvalidArgumentException("Max buffer size must be 0 or greater, $maxBufferSize given");
+        }
+        $this->maxBufferSize = $maxBufferSize;
+        $this->onLimitReached = $onLimitReached;
+    }
+
+    public function isLimitReached() : bool{
+        return $this->limitReached;
+    }
+
     public function flushBuffer() : string{
         $buffer = $this->buffer;
         $this->buffer = "";
@@ -60,7 +84,13 @@ final class ConsoleOutputInterceptor implements Listener{
     }
 
     public function writeBuffer(string $buffer) : string{
-        $this->buffer .= $buffer;
+        if(!$this->limitReached){
+            // Keep the whole chunk to avoid cutting a multibyte character or a format code in half
+            $this->buffer .= $buffer;
+            if($this->maxBufferSize > 0 && strlen($this->buffer) >= $this->maxBufferSize){
+                $this->limitReached = true;
+            }
+        }
 
         return $buffer;
     }
@@ -74,14 +104,20 @@ final class ConsoleOutputInterceptor implements Listener{
             return;
         }
 
+        $this->limitReached = false;
+
         // Start capturing output buffer
         ob_start($this->writeBuffer(...));
         Server::getInstance()->getPluginManager()->registerEvents($this, $this->owningPlugin);
 
         // Start flushing output buffer for avoid console messages delayed
+        // Output buffering can't be stopped inside its own handler, so the size limit is handled here
         $this->taskHandler = $this->owningPlugin->getScheduler()->scheduleRepeatingTask(
-            new ClosureTask(static function() : void{
+            new ClosureTask(function() : void{
                 ob_flush();
+                if($this->limitReached && $this->onLimitReached !== null){
+                    ($this->onLimitReached)();
+                }
             }),
             1
         );
