@@ -33,9 +33,6 @@ use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\TextFormat;
 
-use function date;
-use function file_get_contents;
-
 final class Main extends PluginBase{
 
     private ConsoleOutputInterceptor $interceptor;

@@ -30,13 +30,6 @@ namespace kim\present\consoleexporter;
 use pocketmine\utils\Terminal;
 use pocketmine\utils\TextFormat;
 
-use function file_put_contents;
-use function implode;
-use function ord;
-use function preg_match;
-use function preg_replace;
-use function rtrim;
-
 final class ConsoleOutputExporter{
 
     private readonly string $template;

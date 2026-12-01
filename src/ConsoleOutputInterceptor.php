@@ -37,14 +37,6 @@ use pocketmine\scheduler\TaskHandler;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 
-use function ob_end_flush;
-use function ob_flush;
-use function ob_start;
-use function str_starts_with;
-use function trim;
-
-use const PHP_EOL;
-
 final class ConsoleOutputInterceptor implements Listener{
     use PluginOwnedTrait;
 
