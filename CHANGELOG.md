@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 (2026-12-01)
 
 ### ✨ Features
 - Recordings are no longer kept in memory without a limit. When a recording reaches `max-recording-size`
