@@ -68,6 +68,11 @@ final class ConsoleOutputInterceptor implements Listener{
         return $this->limitReached;
     }
 
+    /** The size of the recorded output in bytes */
+    public function getBufferSize() : int{
+        return strlen($this->buffer);
+    }
+
     public function flushBuffer() : string{
         $buffer = $this->buffer;
         $this->buffer = "";

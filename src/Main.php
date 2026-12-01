@@ -27,19 +27,37 @@ declare(strict_types=1);
 
 namespace kim\present\consoleexporter;
 
-use pocketmine\command\Command;
+use kim\present\lib\command\BaseCommand;
+use kim\present\lib\command\completion\CompletionRegistry;
+use kim\present\lib\command\config\CommandConfigData;
+use kim\present\lib\command\enum\Enum;
+use kim\present\lib\command\overload\Overload;
+use kim\present\lib\command\parameter\defaults\EnumParameter;
+use kim\present\lib\command\translator\ClosureMessageTranslator;
+use kim\present\libmultilingual\traits\MultilingualPluginTrait;
+use kim\present\utils\playsound\FeedbackSounds;
+use kim\present\utils\playsound\PlaySound;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
-use pocketmine\utils\TextFormat;
+use pocketmine\scheduler\ClosureTask;
+use pocketmine\scheduler\TaskHandler;
 
 final class Main extends PluginBase{
+    use MultilingualPluginTrait;
 
     private ConsoleOutputInterceptor $interceptor;
     private ConsoleOutputExporter $exporter;
 
     /** Who started the current recording, to be notified when it is stopped by the size limit */
     private ?CommandSender $recorder = null;
+
+    private bool $feedbackSound = true;
+
+    /** Unix time when the current recording started */
+    private int $recordingStartedAt = 0;
+
+    private ?TaskHandler $indicatorTask = null;
 
     protected function onLoad() : void{
         $this->interceptor = new ConsoleOutputInterceptor($this);
@@ -51,6 +69,7 @@ final class Main extends PluginBase{
         );
 
         $this->saveDefaultConfig();
+        $this->feedbackSound = (bool) $this->getConfig()->get("feedback-sound", true);
         $maxSize = $this->getConfig()->get("max-recording-size", 8192);
         if(!is_int($maxSize) || $maxSize < 0){
             $this->getLogger()->warning("Invalid max-recording-size in config.yml, using default value 8192");
@@ -58,40 +77,118 @@ final class Main extends PluginBase{
         }
         $this->interceptor->setBufferLimit($maxSize * 1024, function() use ($maxSize) : void{
             $path = $this->stopRecording();
-            $message = TextFormat::YELLOW . "Console recording reached the size limit ({$maxSize} KB) and stopped. " .
-                "File exported to " . TextFormat::GOLD . $path;
-            $this->getLogger()->notice($message);
-            if($this->recorder instanceof Player && $this->recorder->isConnected()){
-                $this->recorder->sendMessage($message);
-            }
+            $recorder = $this->recorder;
             $this->recorder = null;
+
+            $this->getLogger()->notice($this->translate("consoleexporter.limit", [$maxSize, $path]));
+            if($recorder instanceof Player && $recorder->isConnected()){
+                $recorder->sendMessage($this->translate("consoleexporter.limit", [$maxSize, basename($path)], $recorder));
+                $this->playSound($recorder, FeedbackSounds::warn());
+            }
         });
     }
 
+    protected function onEnable() : void{
+        CompletionRegistry::getInstance()->activate($this);
+
+        $command = new BaseCommand(
+            "consoleexporter",
+            $this,
+            new CommandConfigData("consoleexporter", [
+                "name" => "consoleexport",
+                "permission" => "op",
+                "aliases" => ["ce"]
+            ]),
+            new ClosureMessageTranslator(
+                function(string $id, array $params, ?CommandSender $sender) : ?string{
+                    $translated = $this->translate($id, $params, $sender);
+                    return $translated === $id ? null : $translated; // null falls back to the English default
+                }
+            )
+        );
+        // /consoleexport [start|stop]: without an argument the recording is toggled
+        $command->addOverload((new Overload($command))
+            ->addParameter((new EnumParameter("mode", true))->setEnum(
+                new Enum("consoleexporter.mode", ["start" => "start", "stop" => "stop"])
+            ))
+            ->setHandler($this->handleCommand(...))
+        );
+        $this->getServer()->getCommandMap()->register($this->getName(), $command);
+    }
+
     protected function onDisable() : void{
+        $this->indicatorTask?->cancel();
+        $this->indicatorTask = null;
         $this->interceptor->disable();
         $this->interceptor->flushBuffer();
     }
 
-    public function onCommand(CommandSender $sender, Command $command, string $label, array $args) : bool{
-        if($this->interceptor->isEnabled()){
+    /** @param array<int|string, mixed> $args */
+    private function handleCommand(CommandSender $sender, array $args, Overload $overload) : bool{
+        $mode = $args["mode"] ?? null;
+        $recording = $this->interceptor->isEnabled();
+        if($mode === "start" && $recording){
+            $sender->sendMessage($this->translate("consoleexporter.start.already", [], $sender));
+            $this->playSound($sender, FeedbackSounds::error());
+        }elseif($mode === "stop" && !$recording){
+            $sender->sendMessage($this->translate("consoleexporter.stop.notRecording", [], $sender));
+            $this->playSound($sender, FeedbackSounds::error());
+        }elseif($recording){
             $path = $this->stopRecording();
             $this->recorder = null;
-            $sender->sendMessage(
-                TextFormat::GREEN . "Console recording stopped. File exported to " .
-                TextFormat::DARK_GREEN . $path
-            );
+            $sender->sendMessage($this->translate("consoleexporter.stop.success", [basename($path)], $sender));
+            $this->playSound($sender, FeedbackSounds::success());
         }else{
             $this->interceptor->enable();
             $this->recorder = $sender;
-            $sender->sendMessage(TextFormat::GREEN . "Console recording started");
+            $sender->sendMessage($this->translate("consoleexporter.start.success", [], $sender));
+            if($sender instanceof Player){
+                $this->startIndicator($sender);
+            }
         }
         return true;
+    }
+
+    /** Shows the recording time and size on the action bar of the player every second while recording */
+    private function startIndicator(Player $player) : void{
+        $this->recordingStartedAt = time();
+        $this->indicatorTask?->cancel();
+        $this->showIndicator($player);
+        $this->indicatorTask = $this->getScheduler()->scheduleRepeatingTask(
+            new ClosureTask(function() use ($player) : void{
+                if($this->recorder !== $player || !$this->interceptor->isEnabled() || !$player->isConnected()){
+                    $this->indicatorTask?->cancel();
+                    $this->indicatorTask = null;
+                    return;
+                }
+                $this->showIndicator($player);
+            }),
+            20
+        );
+    }
+
+    private function showIndicator(Player $player) : void{
+        $elapsed = max(0, time() - $this->recordingStartedAt);
+        $player->sendActionBarMessage($this->translate("consoleexporter.indicator", [
+            sprintf("%02d:%02d", intdiv($elapsed, 60), $elapsed % 60),
+            number_format($this->interceptor->getBufferSize() / 1024, 1)
+        ], $player));
+    }
+
+    private function playSound(CommandSender $sender, PlaySound $sound) : void{
+        if($this->feedbackSound && $sender instanceof Player && $sender->isConnected()){
+            $sound->send($sender);
+        }
     }
 
     /** Stops the recording and exports it, returns the exported file path */
     private function stopRecording() : string{
         $this->interceptor->disable();
+        $this->indicatorTask?->cancel();
+        $this->indicatorTask = null;
+        if($this->recorder instanceof Player && $this->recorder->isConnected()){
+            $this->recorder->sendActionBarMessage(""); // Clears the indicator
+        }
 
         $path = $this->getDataFolder() . "console-exporter-" . date("Y-m-d-H-i-s") . ".html";
         $this->exporter->export($path, $this->interceptor->flushBuffer());

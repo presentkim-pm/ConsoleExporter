@@ -3,3 +3,7 @@
 # Set to 0 to disable the limit.
 # [int: kilobytes]
 max-recording-size: 8192
+
+# Plays a sound for the player when a recording is exported, stopped by the size limit or an error happens.
+# [bool]
+feedback-sound: true
