@@ -81,13 +81,13 @@ final class Main extends PluginBase{
             $path = $this->stopRecording();
             $this->recorder = null;
             $sender->sendMessage(
-                TextFormat::GREEN . "Console recoding stopped. File exported to " .
+                TextFormat::GREEN . "Console recording stopped. File exported to " .
                 TextFormat::DARK_GREEN . $path
             );
         }else{
             $this->interceptor->enable();
             $this->recorder = $sender;
-            $sender->sendMessage(TextFormat::GREEN . "Console recoding started");
+            $sender->sendMessage(TextFormat::GREEN . "Console recording started");
         }
         return true;
     }
