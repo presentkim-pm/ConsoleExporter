@@ -36,7 +36,7 @@
 
 |            |         name          | description                                         | extra                                               |
 |------------|:---------------------:|-----------------------------------------------------|:----------------------------------------------------|
-| Command    |    `consoleexport`    | -Start console recording <br/> -Export as html file | aliases: `ce`<br/>permission: `consoleexporter.cmd` |
+| Command    | `consoleexport [start\|stop]` | -Start console recording <br/> -Export as html file | aliases: `ce`<br/>permission: `consoleexporter.cmd` |
 | Permission | `consoleexporter.cmd` | Allows use consoleexport command                    | default: `op`                                       |
 
 ![Project Preview][project-preview]
@@ -62,19 +62,26 @@
 
 ### How To Use
 
-1. Type `/consoleexport` (or `/ce`) to start recording.
+1. Type `/consoleexport` (or `/ce`) to start recording. Without an argument the command toggles the recording;
+   `/consoleexport start` and `/consoleexport stop` do one of them only.
 2. Do anything you want to record.
 3. Retype `/consoleexport` (or `/ce`) to stop recording.
 4. The result is output as an HTML file.
 
 - It is exported to `{plugin_data}/ConsoleExporter/console-exporter-{timestamp}.html`
 - A recording that reaches `max-recording-size` is stopped and exported automatically.
+- While a player's recording runs, the action bar of that player shows a red `●` with the elapsed time and the current size
+  in KB. A sound tells that the file is exported, and a warning sound that the size limit stopped the recording.
+- Messages follow each player's language (English and Korean are included).
 
 #### Configuration
 
 ```yaml
 # Maximum size of a recording kept in memory, in kilobytes. 0 disables the limit.
 max-recording-size: 8192
+
+# Plays the feedback sounds for players.
+feedback-sound: true
 ```
 
 #### Advanced usage

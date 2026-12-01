@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.2.0 (2026-12-01)
+
+### ✨ Features
+- `/consoleexport [start|stop]`: the optional argument starts or stops the recording explicitly; without it the command
+  toggles like before. The client auto-completes the argument ([libcommand](https://github.com/presentkim-pm/libcommand) 3.1).
+- The messages and the command description are translated per player, English and Korean included
+  ([libmultilingual](https://github.com/presentkim-pm/libmultilingual) 2.1).
+- A player who starts a recording sees a red recording indicator on the action bar with the elapsed time and the current size,
+  refreshed every second.
+- When the recording is exported the player hears a success sound and gets the exported file name. The size-limit auto stop
+  warns with a warning sound. Sounds can be turned off with `feedback-sound: false` in `config.yml`
+  ([play-sound-utils](https://github.com/presentkim-pm/play-sound-utils) 4.1).
+
+### 🔄 Changes
+- The command is registered by libcommand instead of `plugin.yml`. The name (`consoleexport`), the alias (`ce`) and the
+  permission (`consoleexporter.cmd`, default `op`) are the same. Players are told the file name instead of the full path.
+
 ## 2.1.0 (2026-12-01)
 
 ### ✨ Features
