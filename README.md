@@ -68,6 +68,14 @@
 4. The result is output as an HTML file.
 
 - It is exported to `{plugin_data}/ConsoleExporter/console-exporter-{timestamp}.html`
+- A recording that reaches `max-recording-size` is stopped and exported automatically.
+
+#### Configuration
+
+```yaml
+# Maximum size of a recording kept in memory, in kilobytes. 0 disables the limit.
+max-recording-size: 8192
+```
 
 #### Advanced usage
 
