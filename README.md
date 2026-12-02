@@ -73,6 +73,10 @@
 - While a player's recording runs, the action bar of that player shows a red `●` with the elapsed time and the current size
   in KB. A sound tells that the file is exported, and a warning sound that the size limit stopped the recording.
 - Messages follow each player's language (English and Korean are included).
+- The usage shows the argument with a readable name, for example `/consoleexport [mode: mode]` in English and
+  `/consoleexport [mode: 모드]` in Korean, and a wrong argument is marked in the message (`>>argument<<`).
+- `/feedbacksound [on|off|volume <0~1>]` lets each player switch the feedback sounds and set their volume (permission
+  `playsoundutils.command.feedbacksound`). It is registered by the first plugin that uses play-sound-utils 4.2.
 
 #### Configuration
 
