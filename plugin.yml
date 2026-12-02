@@ -2,7 +2,7 @@
 name: ConsoleExporter
 main: kim\present\consoleexporter\Main
 src-namespace-prefix: kim\present\consoleexporter
-version: 2.2.0
+version: 2.3.0
 api: [ 5.51.0 ]
 author: PresentKim
 description: Recording console and exports to html!

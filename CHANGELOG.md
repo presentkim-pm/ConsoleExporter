@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.3.0 (2026-12-02)
+
+### ✨ Features
+- The usage of `/consoleexport` shows the argument with a display name (`<mode: 모드>` in Korean, `mode` in English)
+  instead of the internal name of the enum (`libcommand` 3.2 `setDisplayName()`). A wrong argument is marked in the
+  message (`commands.generic.syntax`, with a Korean translation).
+- `/feedbacksound [on|off|volume <0~1>]` lets each player switch the feedback sounds and set their volume
+  (`FeedbackPreferences` of play-sound-utils 4.2; the first plugin that starts registers it). `feedback-sound` of
+  `config.yml` still turns them off for the whole server.
+
+### 🔄 Changes
+- Requires `presentkim/libcommand` `^3.2` and `presentkim/play-sound-utils` `^4.2` (bundled in the phar).
+
 ## 2.2.0 (2026-12-01)
 
 ### ✨ Features
