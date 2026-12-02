@@ -35,6 +35,7 @@ use kim\present\lib\command\overload\Overload;
 use kim\present\lib\command\parameter\defaults\EnumParameter;
 use kim\present\lib\command\translator\ClosureMessageTranslator;
 use kim\present\libmultilingual\traits\MultilingualPluginTrait;
+use kim\present\utils\playsound\FeedbackPreferences;
 use kim\present\utils\playsound\FeedbackSounds;
 use kim\present\utils\playsound\PlaySound;
 use pocketmine\command\CommandSender;
@@ -110,10 +111,13 @@ final class Main extends PluginBase{
         $command->addOverload((new Overload($command))
             ->addParameter((new EnumParameter("mode", true))->setEnum(
                 new Enum("consoleexporter.mode", ["start" => "start", "stop" => "stop"])
-            ))
+            )->setDisplayName("consoleexporter.mode.name"))
             ->setHandler($this->handleCommand(...))
         );
         $this->getServer()->getCommandMap()->register($this->getName(), $command);
+
+        //Lets the players switch the feedback sounds with /feedbacksound (only one plugin registers it)
+        FeedbackPreferences::registerCommand($this);
     }
 
     protected function onDisable() : void{
